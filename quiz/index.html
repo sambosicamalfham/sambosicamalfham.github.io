@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مين بيعرفني أكثر؟ 😏</title>
+<meta name="description" content="جاوب على 10 أسئلة عن حالك، ابعت الرابط لصحابك، وشوف مين فيهم بيعرفك أكثر!">
+<meta name="theme-color" content="#1b1340">
+<meta property="og:type" content="website">
+<meta property="og:title" content="مين بيعرفني أكثر؟ 😏">
+<meta property="og:description" content="جاوب على أسئلتي وشوف قديش بتعرفني 👀🔥">
+<meta property="og:image" content="https://sambosicamalfham.github.io/quiz/og-quiz.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b1340; --bg2:#2a1d63; --pink:#ff3d7f; --yel:#ffd23f; --grn:#22c55e; --red:#ef4444;
+  --card:#ffffff; --ink:#1b1340; --mut:#6b6488; --line:#ece9f6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Cairo',system-ui,sans-serif;color:#fff;background:var(--bg);
+  background-image:radial-gradient(circle at 85% -10%,#5b2ea6 0,transparent 45%),radial-gradient(circle at -10% 110%,#7a1f55 0,transparent 45%);
+  background-attachment:fixed;min-height:100vh}
+button,input{font-family:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:15px;opacity:.85;margin-bottom:8px}
+.logo b{background:var(--yel);color:var(--ink);border-radius:8px;padding:0 8px}
+h1{font-size:34px;line-height:1.25;font-weight:900;text-align:center;margin:18px 0 6px}
+h1 .em{display:block;font-size:64px;line-height:1.1;margin-bottom:6px;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
+.sub{text-align:center;font-size:17px;opacity:.85;margin:0 0 22px;line-height:1.7}
+.card{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.inp{width:100%;font-size:20px;font-weight:700;padding:15px 16px;border-radius:16px;border:2.5px solid var(--line);outline:none;color:var(--ink);text-align:center;background:#faf9ff}
+.inp:focus{border-color:var(--pink)}
+.btn{width:100%;border:none;text-decoration:none;border-radius:18px;padding:16px;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.pk{background:var(--pink);color:#fff;box-shadow:0 8px 0 #b81e55}
+.btn.pk:active{box-shadow:0 3px 0 #b81e55;transform:translateY(5px)}
+.btn.wa{background:#25d366;color:#fff;box-shadow:0 8px 0 #169c4a}
+.btn.wa:active{box-shadow:0 3px 0 #169c4a;transform:translateY(5px)}
+.btn.gh{background:rgba(255,255,255,.12);color:#fff;font-size:16px;padding:12px}
+.btn.lt{background:#f1effa;color:var(--ink);font-size:16px;padding:12px}
+.btn:disabled{opacity:.5}
+.gap{height:14px}
+.steps{display:grid;gap:10px;margin-top:22px}
+.step{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;font-size:15.5px;font-weight:700}
+.step i{font-style:normal;width:34px;height:34px;flex:none;border-radius:50%;background:var(--yel);color:var(--ink);display:grid;place-items:center;font-weight:900}
+/* سؤال */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .x{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+.bar{flex:1;height:12px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yel),var(--pink));border-radius:99px;transition:width .35s}
+.cnt{font-weight:900;font-size:15px;min-width:44px;text-align:center}
+.q{font-size:25px;font-weight:900;line-height:1.45;text-align:center;margin:10px 4px 20px;min-height:72px;display:flex;align-items:center;justify-content:center}
+.q .who{color:var(--yel)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:#fff;color:var(--ink);border:none;border-radius:20px;padding:16px 8px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16.5px;font-weight:800;line-height:1.35;min-height:118px;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s,background .2s}
+.opt:active{transform:translateY(3px)}
+.opt .e{font-size:40px;line-height:1}
+.opt.sel{background:var(--yel);transform:scale(1.03)}
+.opt.ok{background:var(--grn);color:#fff;animation:pop .35s}
+.opt.no{background:var(--red);color:#fff;animation:shake .35s}
+.opt.dim{opacity:.45}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.under{display:flex;gap:10px;margin-top:18px}
+.under .btn{flex:1}
+/* مشاركة / نتيجة */
+.big{direction:ltr;font-size:84px;font-weight:900;text-align:center;line-height:1;margin:6px 0}
+.big small{font-size:34px;opacity:.6}
+.msg{text-align:center;font-size:21px;font-weight:900;margin:6px 0 4px}
+.msg2{text-align:center;font-size:15px;color:var(--mut);margin:0 0 6px}
+.link{display:flex;align-items:center;gap:8px;background:#f1effa;border-radius:14px;padding:10px 12px;margin:12px 0;direction:ltr}
+.link span{flex:1;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.link button{border:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}
+h2{font-size:20px;font-weight:900;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+.lb{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:16px;padding:10px 12px;font-weight:800}
+.row .r{width:32px;text-align:center;font-size:20px}
+.row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{background:#f1effa;border-radius:99px;padding:3px 12px;font-weight:900}
+.row.me{outline:3px solid var(--yel)}
+.empty{text-align:center;opacity:.75;padding:16px;border:2px dashed rgba(255,255,255,.25);border-radius:16px;font-weight:700;line-height:1.7}
+.sp{margin-top:auto;padding-top:28px;text-align:center}
+.spons{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:99px;padding:8px 14px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:700}
+.spons b{color:var(--yel)}
+.ad{display:none} /* مكان إعلان غوغل — بنفعّله لما توافق AdSense */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.spin{width:44px;height:44px;border:5px solid rgba(255,255,255,.2);border-top-color:var(--yel);border-radius:50%;animation:sp 1s linear infinite;margin:60px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="spin"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="../firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ======================================================================
+   مين بيعرفني أكثر؟ — لعبة بين الصحاب
+   quizzes/{id}           : {name, qs:[{k: رقم السؤال, a: رقم الجواب}], at}
+   quizzes/{id}/plays/{x} : {name, score, at}
+   ====================================================================== */
+
+/* ---------- بنك الأسئلة: me = لصاحب الاختبار، fr = لصحابه ({n} = اسمه) ---------- */
+const Q = [
+  {me:'شو أكلتك المفضلة؟', fr:'شو الأكلة المفضلة عند {n}؟', o:[['🍕','بيتزا'],['🌯','مكسيكاني'],['🍗','شاورما ودجاج'],['🍝','معكرونة']]},
+  {me:'شو بتحب تشرب أكثر إشي؟', fr:'شو بيحب {n} يشرب أكثر إشي؟', o:[['☕','قهوة'],['🍵','شاي'],['🥤','كولا'],['🧃','عصير']]},
+  {me:'شو لونك المفضل؟', fr:'شو اللون المفضل عند {n}؟', o:[['🖤','أسود'],['🤍','أبيض'],['💙','أزرق'],['❤️','أحمر']]},
+  {me:'لما تزعل شو بتعمل؟', fr:'لما {n} يزعل شو بيعمل؟', o:[['🤐','بسكت'],['😤','بعصّب'],['🚶','بطلع لحالي'],['🍔','بوكل']]},
+  {me:'وين بتحب تسافر؟', fr:'وين بيحب {n} يسافر؟', o:[['🇹🇷','تركيا'],['🏙️','دبي'],['🏝️','جزيرة وبحر'],['🏰','أوروبا']]},
+  {me:'شو الرياضة اللي بتحبها؟', fr:'شو الرياضة اللي بيحبها {n}؟', o:[['⚽','كرة قدم'],['🥊','فنون قتالية'],['🏋️','جيم'],['🛋️','ولا إشي 😅']]},
+  {me:'شو الحيوان اللي بتحبه؟', fr:'شو الحيوان اللي بيحبه {n}؟', o:[['🐶','كلب'],['🐱','قطة'],['🐴','حصان'],['🦅','صقر']]},
+  {me:'أي فصل بتحب؟', fr:'أي فصل بيحب {n}؟', o:[['☀️','الصيف'],['🍂','الخريف'],['❄️','الشتا'],['🌸','الربيع']]},
+  {me:'يوم العطلة شو بتعمل؟', fr:'يوم العطلة شو بيعمل {n}؟', o:[['😴','بنام'],['🚗','بطلع مشوار'],['👨‍👩‍👧','مع العيلة'],['📱','عالتلفون']]},
+  {me:'أي تطبيق بتفتحه أكثر إشي؟', fr:'أي تطبيق بيفتحه {n} أكثر إشي؟', o:[['📸','إنستغرام'],['🎵','تيك توك'],['💬','واتساب'],['▶️','يوتيوب']]},
+  {me:'شو الحلو اللي بتموت فيه؟', fr:'شو الحلو اللي بيموت فيه {n}؟', o:[['🍫','شوكولاتة'],['🍦','بوظة'],['🧀','كنافة'],['🍩','دونات']]},
+  {me:'من شو بتخاف؟', fr:'من شو بيخاف {n}؟', o:[['🕷️','العناكب'],['🐍','الحيّات'],['🌑','العتمة'],['🏔️','العلو']]},
+  {me:'كيف بتوصف حالك؟', fr:'كيف بيوصف {n} حاله؟', o:[['😂','مهضوم'],['😎','رايق'],['🔥','عصبي'],['🤓','بفكر كثير']]},
+  {me:'لو معك مليون، شو أول إشي بتعمله؟', fr:'لو مع {n} مليون، شو أول إشي بيعمله؟', o:[['🏠','بيت'],['🚘','سيارة'],['✈️','بلف العالم'],['💼','مشروع']]},
+  {me:'إنت بتسهر ولا بتنام بكير؟', fr:'{n} بيسهر ولا بينام بكير؟', o:[['🦉','بسهر للصبح'],['🐓','بنام بكير'],['😴','بنام كثير'],['🙃','ما بنام أصلًا']]},
+  {me:'شو نوع الأفلام اللي بتحبها؟', fr:'شو نوع الأفلام اللي بيحبها {n}؟', o:[['😂','كوميدي'],['💥','أكشن'],['👻','رعب'],['💕','رومانسي']]},
+  {me:'شو سيارة أحلامك؟', fr:'شو سيارة أحلام {n}؟', o:[['⭐','مرسيدس'],['🔵','بي إم'],['🟩','رينج روفر'],['🏎️','فيراري']]},
+  {me:'شو الأكلة اللي بتكرهها؟', fr:'شو الأكلة اللي بيكرهها {n}؟', o:[['🧅','البصل'],['🍆','الباذنجان'],['🐟','السمك'],['🥬','الملوخية']]},
+  {me:'أول إشي بتعمله الصبح؟', fr:'أول إشي بيعمله {n} الصبح؟', o:[['📱','بمسك التلفون'],['☕','بشرب قهوة'],['🚿','بتحمّم'],['😴','بكمّل نوم']]},
+  {me:'بالسهرة شو بتعمل؟', fr:'بالسهرة شو بيعمل {n}؟', o:[['🎮','بلعب'],['📺','بحضر إشي'],['💬','بحكي مع صحابي'],['🍿','بوكل']]},
+  {me:'مع مين بتطلع أكثر إشي؟', fr:'مع مين بيطلع {n} أكثر إشي؟', o:[['👬','صحابي'],['👨‍👩‍👧','عيلتي'],['🙋','لحالي'],['💑','شريك حياتي']]},
+  {me:'شو ستايل لبسك؟', fr:'شو ستايل لبس {n}؟', o:[['👟','سبورت'],['👔','رسمي'],['🧥','كاجوال'],['🖤','كله أسود']]},
+  {me:'شو رأيك بالشتا والمطر؟', fr:'شو رأي {n} بالشتا والمطر؟', o:[['😍','بموت فيه'],['🙂','عادي'],['😒','بكرهه'],['🏠','بحبه من البيت']]},
+  {me:'لو كنت بطل خارق، شو قوتك؟', fr:'لو {n} بطل خارق، شو قوته؟', o:[['🦸','بطير'],['👻','بختفي'],['⚡','سرعة البرق'],['🧠','بقرأ الأفكار']]},
+  {me:'شو بتعمل لما تكون فاضي؟', fr:'شو بيعمل {n} لما يكون فاضي؟', o:[['🎧','بسمع أغاني'],['🍳','بطبخ'],['🛒','بتسوّق'],['🛌','بنام']]},
+  {me:'أي وجبة بتحب أكثر؟', fr:'أي وجبة بيحب {n} أكثر؟', o:[['🍳','الفطور'],['🍲','الغدا'],['🌙','العشا'],['🍿','تسالي طول اليوم']]},
+  {me:'شو بتحب تسمع؟', fr:'شو بيحب {n} يسمع؟', o:[['🎤','عربي'],['🎧','أجنبي'],['🥁','دبكة وأعراس'],['🤫','ولا إشي']]},
+  {me:'لو تقدر تعيش ببلد ثانية، وين؟', fr:'لو {n} يقدر يعيش ببلد ثانية، وين؟', o:[['🇩🇪','ألمانيا'],['🇺🇸','أمريكا'],['🇹🇷','تركيا'],['🏡','ما بطلع من بلدي']]}
+];
+const N = 10;
+
+/* ---------- أدوات ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get(k){ try{ return JSON.parse(localStorage.getItem('mq_' + k)); }catch(e){ return null; } },
+            set(k, v){ try{ localStorage.setItem('mq_' + k, JSON.stringify(v)); }catch(e){} }};
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const newId = () => { const c = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(8)); r.forEach(x => s += c[x % c.length]); return s; };
+const base = location.origin + location.pathname.replace(/index\.html$/, '');
+const linkOf = id => base + '?q=' + id;
+const fr = (k, name) => esc(Q[k].fr).replace('{n}', '<span class="who">' + esc(name) + '</span>');
+const app = h => { $('app').innerHTML = h; window.scrollTo(0, 0); };
+const footer = () => '<div class="ad" id="ad"></div><div class="sp"><a class="spons" href="../" target="_blank">🍕 برعاية <b>مكسيكاني وبيتسا أم الفحم</b> — اطلب أونلاين</a></div>';
+
+/* ---------- Firebase ---------- */
+let db = null;
+try{ firebase.initializeApp(window.FB_CONFIG); db = firebase.firestore(); }catch(e){ console.error(e); }
+const withTimeout = (p, ms = 12000) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+const offline = () => app('<div class="center" style="margin-top:80px"><div style="font-size:60px">📡</div><h1 style="font-size:24px">في مشكلة بالإنترنت</h1><p class="sub">تأكد من الإنترنت وجرّب كمان مرة</p><button class="btn pk" onclick="location.reload()">جرّب كمان مرة</button></div>');
+
+/* ======================= الصفحة الأولى ======================= */
+function home(){
+  app('<div class="logo">😏 <b>مين بيعرفني</b></div>' +
+    '<h1><span class="em">🤔</span>مين بيعرفني أكثر؟</h1>' +
+    '<p class="sub">جاوب على 10 أسئلة عن حالك، ابعت الرابط لصحابك،<br>وشوف مين فيهم <b>بيعرفك بجد</b> 👀</p>' +
+    '<div class="card"><input class="inp" id="nm" maxlength="20" placeholder="شو اسمك؟" value="' + esc(LS.get('name') || '') + '" autocomplete="given-name">' +
+    '<div class="gap"></div><button class="btn pk" onclick="startCreate()">يلا نبلّش 🔥</button></div>' +
+    '<div class="steps"><div class="step"><i>1</i>جاوب عن حالك (دقيقة وحدة)</div>' +
+    '<div class="step"><i>2</i>ابعت الرابط بالواتساب أو الستوري</div>' +
+    '<div class="step"><i>3</i>شوف مين من صحابك جاب أعلى علامة 🏆</div></div>' + footer());
+  $('nm').addEventListener('keydown', e => { if(e.key === 'Enter') startCreate(); });
+}
+
+/* ======================= صاحب الاختبار بيجاوب عن حاله ======================= */
+let C = null;
+function startCreate(){
+  const name = ($('nm').value || '').trim().slice(0, 20);
+  if(!name){ $('nm').focus(); toast('اكتب اسمك أول ✍️'); return; }
+  LS.set('name', name);
+  const ks = shuffle(Q.map((_, i) => i));
+  C = {name, pool: ks.slice(N), qs: ks.slice(0, N).map(k => ({k, a: null})), i: 0};
+  drawCreate();
+}
+function drawCreate(){
+  const st = C.qs[C.i], q = Q[st.k];
+  app('<div class="top"><button class="x" onclick="' + (C.i ? 'C.i--;drawCreate()' : 'home()') + '" aria-label="رجوع">→</button>' +
+    '<div class="bar"><i style="width:' + ((C.i) / N * 100) + '%"></i></div><div class="cnt">' + (C.i + 1) + '/' + N + '</div></div>' +
+    '<div class="q">' + esc(q.me) + '</div>' +
+    '<div class="opts">' + q.o.map((o, j) => '<button class="opt' + (st.a === j ? ' sel' : '') + '" onclick="pickMine(' + j + ',this)"><span class="e">' + o[0] + '</span>' + esc(o[1]) + '</button>').join('') + '</div>' +
+    '<div class="under"><button class="btn gh" onclick="swapQ()">🔄 غيّر السؤال</button></div>' + footer());
+}
+function pickMine(j, el){
+  C.qs[C.i].a = j;
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel')); el.classList.add('sel');
+  setTimeout(() => { if(C.i < N - 1){ C.i++; drawCreate(); } else saveQuiz(); }, 260);
+}
+function swapQ(){
+  if(!C.pool.length) C.pool = shuffle(Q.map((_, i) => i).filter(k => !C.qs.some(x => x.k === k)));
+  if(!C.pool.length){ toast('خلصوا الأسئلة 😅'); return; }
+  const old = C.qs[C.i].k; C.qs[C.i] = {k: C.pool.shift(), a: null}; C.pool.push(old); drawCreate();
+}
+async function saveQuiz(){
+  app('<div class="spin"></div><p class="sub">عم نجهّز اختبارك… ✨</p>');
+  const id = newId(), data = {name: C.name, qs: C.qs.map(x => ({k: x.k, a: x.a})), at: new Date().toISOString()};
+  try{
+    await withTimeout(db.collection('quizzes').doc(id).set(data));
+    const mine = LS.get('mine') || []; mine.unshift(id); LS.set('mine', mine.slice(0, 20));
+    LS.set('own_' + id, 1); LS.set('quiz_' + id, data);
+    history.replaceState(null, '', '?q=' + id);
+    owner(id, data, true);
+  }catch(e){ console.error(e); offline(); }
+}
+
+/* ======================= صفحة صاحب الاختبار: شارك + مين جاوب ======================= */
+function shareBox(id, name){
+  const url = linkOf(id);
+  const txt = 'مين بيعرفني أكثر؟ 😏\nجاوب على 10 أسئلة عني وشوف قديش بتعرفني 👀🔥\n' + url;
+  return '<div class="link"><span>' + esc(url.replace(/^https?:\/\//, '')) + '</span><button onclick="copyLink(\'' + id + '\')">نسخ</button></div>' +
+    '<a class="btn wa" href="https://wa.me/?text=' + encodeURIComponent(txt) + '" target="_blank">ابعت بالواتساب 💬</a>' +
+    '<div class="gap"></div><button class="btn lt" onclick="shareNative(\'' + id + '\')">📲 شارك (ستوري، إنستغرام…)</button>';
+}
+function owner(id, data, fresh){
+  app('<div class="logo">😏 <b>مين بيعرفني</b></div>' +
+    '<h1 style="font-size:28px"><span class="em">' + (fresh ? '🎉' : '👑') + '</span>' + (fresh ? 'اختبارك جاهز يا ' + esc(data.name) + '!' : 'اختبارك يا ' + esc(data.name)) + '</h1>' +
+    '<p class="sub">ابعت الرابط لصحابك وخليهم يحزروا أجوبتك.<br>كل ما حدا يجاوب بيطلع هون 👇</p>' +
+    '<div class="card">' + shareBox(id, data.name) + '</div>' +
+    '<h2>🏆 مين بيعرفك أكثر؟</h2><div class="lb" id="lb"><div class="empty">لسا ما حدا جاوب…<br>ابعت الرابط وارجع شوف 😉</div></div>' +
+    '<div class="gap"></div><button class="btn gh" onclick="history.replaceState(null,\'\',location.pathname);home()">➕ اعمل اختبار جديد</button>' + footer());
+  if(fresh) confetti();
+  board(id, null);
+}
+function copyLink(id){
+  const u = linkOf(id);
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('✓ انتسخ الرابط'), () => { prompt('انسخ الرابط:', u); });
+}
+function shareNative(id, text){
+  const u = linkOf(id), t = text || 'مين بيعرفني أكثر؟ 😏 جاوب على أسئلتي وشوف قديش بتعرفني 👀🔥';
+  if(navigator.share) navigator.share({title: 'مين بيعرفني أكثر؟', text: t, url: u}).catch(() => {});
+  else copyLink(id);
+}
+
+/* ---------- لوحة الأبطال (بتتحدّث لحالها) ---------- */
+let unsub = null;
+function board(id, myPid){
+  if(unsub){ unsub(); unsub = null; }
+  if(!db) return;
+  unsub = db.collection('quizzes').doc(id).collection('plays').orderBy('score', 'desc').limit(50).onSnapshot(s => {
+    const rows = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.score - a.score) || String(a.at).localeCompare(String(b.at)));
+    const el = $('lb'); if(!el) return;
+    if(!rows.length) return;
+    const med = ['🥇', '🥈', '🥉'];
+    el.innerHTML = rows.map((r, i) => '<div class="row' + (r.id === myPid ? ' me' : '') + '"><span class="r">' + (med[i] || (i + 1)) + '</span><span class="n">' + esc(r.name) + '</span><span class="s">' + Number(r.score) + '/' + N + '</span></div>').join('');
+  }, e => console.error(e));
+}
+
+/* ======================= الصاحب بيلعب ======================= */
+let P = null;
+function intro(id, data){
+  const done = LS.get('play_' + id);
+  if(done) return result(id, data, done.score, done.pid, false);
+  app('<div class="logo">😏 <b>مين بيعرفني</b></div>' +
+    '<h1><span class="em">🧐</span>قديش بتعرف <span style="color:var(--yel)">' + esc(data.name) + '</span>؟</h1>' +
+    '<p class="sub"><b>' + esc(data.name) + '</b> جاوب على 10 أسئلة عن حاله.<br>احزر شو جاوب، وشوف مين بيعرفه أكثر! 🏆</p>' +
+    '<div class="card"><input class="inp" id="pn" maxlength="20" placeholder="شو اسمك؟" value="' + esc(LS.get('name') || '') + '" autocomplete="given-name">' +
+    '<div class="gap"></div><button class="btn pk" onclick="startPlay(\'' + id + '\')">يلا جاوب 🔥</button></div>' + footer());
+  $('pn').addEventListener('keydown', e => { if(e.key === 'Enter') startPlay(id); });
+  P = {id, data};
+}
+function startPlay(id){
+  const name = ($('pn').value || '').trim().slice(0, 20);
+  if(!name){ $('pn').focus(); toast('اكتب اسمك أول ✍️'); return; }
+  LS.set('name', name);
+  P = {id, data: P.data, name, i: 0, score: 0, lock: false};
+  drawPlay();
+}
+function drawPlay(){
+  const st = P.data.qs[P.i], q = Q[st.k];
+  if(!q){ P.i++; return P.i < P.data.qs.length ? drawPlay() : finishPlay(); }
+  app('<div class="top"><div class="bar"><i style="width:' + (P.i / N * 100) + '%"></i></div><div class="cnt">' + (P.i + 1) + '/' + N + '</div></div>' +
+    '<div class="q"><span>' + fr(st.k, P.data.name) + '</span></div>' +
+    '<div class="opts">' + q.o.map((o, j) => '<button class="opt" onclick="guess(' + j + ')"><span class="e">' + o[0] + '</span>' + esc(o[1]) + '</button>').join('') + '</div>' +
+    '<p class="sub" style="margin-top:18px">النتيجة لهلّق: <b>' + P.score + '</b> ✅</p>' + footer());
+  P.lock = false;
+}
+function guess(j){
+  if(P.lock) return; P.lock = true;
+  const a = P.data.qs[P.i].a, bs = document.querySelectorAll('.opt');
+  bs.forEach((b, k) => { if(k === a) b.classList.add('ok'); else if(k === j) b.classList.add('no'); else b.classList.add('dim'); });
+  if(j === a){ P.score++; if(navigator.vibrate) navigator.vibrate(30); } else if(navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  setTimeout(() => { P.i++; if(P.i < P.data.qs.length) drawPlay(); else finishPlay(); }, 950);
+}
+async function finishPlay(){
+  app('<div class="spin"></div><p class="sub">عم نحسب علامتك… 🧮</p>');
+  const rec = {name: P.name, score: P.score, at: new Date().toISOString()};
+  let pid = null;
+  try{ const r = await withTimeout(db.collection('quizzes').doc(P.id).collection('plays').add(rec)); pid = r.id; }catch(e){ console.error(e); }
+  LS.set('play_' + P.id, {score: P.score, pid});
+  result(P.id, P.data, P.score, pid, true);
+}
+function tier(s){
+  if(s >= 10) return ['🏆', 'إنت توأم روحه! 10/10 🔥'];
+  if(s >= 8) return ['😎', 'بتعرفه منيح كثير!'];
+  if(s >= 6) return ['🙂', 'مش بطال… بس في مجال تتحسّن'];
+  if(s >= 4) return ['🤨', 'إمم… لازم تقعدوا مع بعض أكثر'];
+  return ['😱', 'إنت متأكد إنك بتعرفه؟ 😂'];
+}
+function result(id, data, score, pid, fresh){
+  const t = tier(score), url = linkOf(id);
+  const brag = 'جبت ' + score + '/' + N + ' باختبار "مين بيعرف ' + data.name + ' أكثر؟" ' + t[0] + '\nجرّب إنت 👇\n' + url;
+  app('<div class="logo">😏 <b>مين بيعرفني</b></div>' +
+    '<div class="card center" style="margin-top:10px"><div style="font-size:54px">' + t[0] + '</div>' +
+    '<div class="big">' + score + '<small>/' + N + '</small></div><div class="msg">' + esc(t[1]) + '</div>' +
+    '<p class="msg2">باختبار ' + esc(data.name) + '</p>' +
+    '<a class="btn wa" href="https://wa.me/?text=' + encodeURIComponent(brag) + '" target="_blank">تحدّى صحابك 💬</a></div>' +
+    '<h2>🏆 مين بيعرف ' + esc(data.name) + ' أكثر؟</h2><div class="lb" id="lb"><div class="empty">…</div></div>' +
+    '<div class="card center" style="margin-top:22px;background:linear-gradient(135deg,#ffd23f,#ff9f1c)">' +
+    '<div style="font-size:40px">😏</div><div style="font-size:22px;font-weight:900;margin:4px 0">هلّق دورك!</div>' +
+    '<p style="margin:0 0 12px;font-weight:700">اعمل اختبار عن حالك وشوف مين من صحابك بيعرفك أكثر</p>' +
+    '<button class="btn pk" onclick="history.replaceState(null,\'\',location.pathname);home()">اعمل اختبارك إنت 🔥</button></div>' + footer());
+  if(fresh && score >= 8) confetti();
+  board(id, pid);
+}
+
+/* ---------- قصاقيص ---------- */
+function confetti(){
+  const c = document.createElement('div'); c.className = 'conf';
+  const col = ['#ffd23f', '#ff3d7f', '#22c55e', '#4cc9f0', '#fff'];
+  for(let i = 0; i < 70; i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%'; p.style.background = col[i % col.length];
+    p.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; p.style.animationDelay = (Math.random() * .5) + 's';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
+}
+
+/* ======================= تشغيل ======================= */
+async function boot(){
+  const id = new URLSearchParams(location.search).get('q');
+  if(!id) return home();
+  if(!db) return offline();
+  if(!/^[A-Za-z0-9]{4,24}$/.test(id)) return home();
+  let data = null;
+  try{ const s = await withTimeout(db.collection('quizzes').doc(id).get()); data = s.exists ? s.data() : null; }
+  catch(e){ console.error(e); data = LS.get('quiz_' + id); if(!data) return offline(); }
+  if(!data){
+    app('<div class="center" style="margin-top:80px"><div style="font-size:60px">🤷</div><h1 style="font-size:24px">ما لقينا هاد الاختبار</h1><p class="sub">ممكن الرابط ناقص. بس فيك تعمل اختبارك إنت!</p><button class="btn pk" onclick="history.replaceState(null,\'\',location.pathname);home()">اعمل اختبارك 🔥</button></div>');
+    return;
+  }
+  if(LS.get('own_' + id)) owner(id, data, false); else intro(id, data);
+}
+boot();
+</script>
+</body>
+</html>

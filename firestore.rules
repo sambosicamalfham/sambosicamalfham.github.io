@@ -163,6 +163,28 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------- 😏 لعبة "مين بيعرفني أكثر؟" (/quiz) — منفصلة عن المطعم ----------
+    match /quizzes/{id} {
+      allow get: if true;
+      allow list, update, delete: if false;
+      allow create: if id.size() >= 4 && id.size() <= 24
+                    && request.resource.data.keys().hasOnly(['name','qs','at'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+                    && request.resource.data.qs is list && request.resource.data.qs.size() == 10
+                    && request.resource.data.at is string && request.resource.data.at.size() <= 30;
+      match /plays/{pid} {
+        allow read: if true;
+        allow update, delete: if false;
+        allow create: if request.resource.data.keys().hasOnly(['name','score','at'])
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+                      && request.resource.data.score is int
+                      && request.resource.data.score >= 0 && request.resource.data.score <= 10
+                      && request.resource.data.at is string && request.resource.data.at.size() <= 30;
+      }
+    }
+
     // أي شي ثاني ممنوع
     match /{document=**} { allow read, write: if false; }
   }
