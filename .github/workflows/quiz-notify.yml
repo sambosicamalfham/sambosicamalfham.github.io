@@ -1,0 +1,42 @@
+# 🔔 لعبة "مين بيعرفني أكثر؟": بيفحص كل 5 دقايق إذا حدا جاوب، وبيبعت إشعار لصاحب الاختبار.
+name: Quiz notifications
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'فحص صلاحية الإرسال بس'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [ops/quiz-notify.js, .github/workflows/quiz-notify.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quiz-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: Probe (on push / manual)
+        if: github.event_name == 'push' || inputs.probe
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node ops/quiz-notify.js --probe
+      - name: Send
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node ops/quiz-notify.js

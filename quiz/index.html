@@ -15,6 +15,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مين بيعرفني">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -90,6 +95,16 @@ h2{font-size:20px;font-weight:900;margin:24px 0 10px;display:flex;align-items:ce
 .sp{margin-top:auto;padding-top:28px;text-align:center}
 .spons{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:99px;padding:8px 14px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:700}
 .spons b{color:var(--yel)}
+.ph{direction:ltr;font-size:18px}
+.hint{font-size:12.5px;color:var(--mut);text-align:center;margin:6px 2px 0;line-height:1.6}
+.bell{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;margin-top:18px}
+.bell .h{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;margin-bottom:10px}
+.bell .h span{font-size:28px}
+.bell p{margin:0 0 10px;font-size:14.5px;opacity:.9;line-height:1.7}
+.bell.on{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.6)}
+.ios{display:grid;gap:8px;margin:6px 0 10px}
+.ios div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:12px;padding:9px 11px;font-size:14.5px;font-weight:700}
+.ios i{font-style:normal;width:26px;height:26px;flex:none;border-radius:50%;background:var(--yel);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:13px}
 .ad{display:none} /* مكان إعلان غوغل — بنفعّله لما توافق AdSense */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;z-index:9}
 .toast.on{transform:translateX(-50%) translateY(0)}
@@ -108,6 +123,7 @@ h2{font-size:20px;font-weight:900;margin:24px 0 10px;display:flex;align-items:ce
 <script src="../firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 /* ======================================================================
    مين بيعرفني أكثر؟ — لعبة بين الصحاب
@@ -174,6 +190,8 @@ function home(){
     '<h1><span class="em">🤔</span>مين بيعرفني أكثر؟</h1>' +
     '<p class="sub">جاوب على 10 أسئلة عن حالك، ابعت الرابط لصحابك،<br>وشوف مين فيهم <b>بيعرفك بجد</b> 👀</p>' +
     '<div class="card"><input class="inp" id="nm" maxlength="20" placeholder="شو اسمك؟" value="' + esc(LS.get('name') || '') + '" autocomplete="given-name">' +
+    '<div class="gap"></div><input class="inp ph" id="ph" type="tel" inputmode="tel" maxlength="15" placeholder="رقم تلفونك (اختياري)" value="' + esc(LS.get('phone') || '') + '">' +
+    '<p class="hint">📩 إذا حطيت رقمك، صحابك بيقدروا يبعتولك نتيجتهم بالواتساب بكبسة</p>' +
     '<div class="gap"></div><button class="btn pk" onclick="startCreate()">يلا نبلّش 🔥</button></div>' +
     '<div class="steps"><div class="step"><i>1</i>جاوب عن حالك (دقيقة وحدة)</div>' +
     '<div class="step"><i>2</i>ابعت الرابط بالواتساب أو الستوري</div>' +
@@ -187,8 +205,12 @@ function startCreate(){
   const name = ($('nm').value || '').trim().slice(0, 20);
   if(!name){ $('nm').focus(); toast('اكتب اسمك أول ✍️'); return; }
   LS.set('name', name);
+  let ph = (($('ph') && $('ph').value) || '').replace(/[^\d]/g, '');
+  if(ph.startsWith('0')) ph = '972' + ph.slice(1);
+  if(ph && (ph.length < 9 || ph.length > 15)){ $('ph').focus(); toast('الرقم مش مزبوط — أو خليه فاضي'); return; }
+  LS.set('phone', ($('ph') && $('ph').value || '').trim());
   const ks = shuffle(Q.map((_, i) => i));
-  C = {name, pool: ks.slice(N), qs: ks.slice(0, N).map(k => ({k, a: null})), i: 0};
+  C = {name, ph, pool: ks.slice(N), qs: ks.slice(0, N).map(k => ({k, a: null})), i: 0};
   drawCreate();
 }
 function drawCreate(){
@@ -211,11 +233,11 @@ function swapQ(){
 }
 async function saveQuiz(){
   app('<div class="spin"></div><p class="sub">عم نجهّز اختبارك… ✨</p>');
-  const id = newId(), data = {name: C.name, qs: C.qs.map(x => ({k: x.k, a: x.a})), at: new Date().toISOString()};
+  const id = newId(), data = Object.assign({name: C.name, qs: C.qs.map(x => ({k: x.k, a: x.a})), at: new Date().toISOString()}, C.ph ? {ph: C.ph} : {});
   try{
     await withTimeout(db.collection('quizzes').doc(id).set(data));
     const mine = LS.get('mine') || []; mine.unshift(id); LS.set('mine', mine.slice(0, 20));
-    LS.set('own_' + id, 1); LS.set('quiz_' + id, data);
+    LS.set('own_' + id, 1); LS.set('quiz_' + id, data); LS.set('key_' + id, newId() + newId() + newId());
     history.replaceState(null, '', '?q=' + id);
     owner(id, data, true);
   }catch(e){ console.error(e); offline(); }
@@ -234,10 +256,12 @@ function owner(id, data, fresh){
     '<h1 style="font-size:28px"><span class="em">' + (fresh ? '🎉' : '👑') + '</span>' + (fresh ? 'اختبارك جاهز يا ' + esc(data.name) + '!' : 'اختبارك يا ' + esc(data.name)) + '</h1>' +
     '<p class="sub">ابعت الرابط لصحابك وخليهم يحزروا أجوبتك.<br>كل ما حدا يجاوب بيطلع هون 👇</p>' +
     '<div class="card">' + shareBox(id, data.name) + '</div>' +
+    '<div id="bell"></div>' +
     '<h2>🏆 مين بيعرفك أكثر؟</h2><div class="lb" id="lb"><div class="empty">لسا ما حدا جاوب…<br>ابعت الرابط وارجع شوف 😉</div></div>' +
     '<div class="gap"></div><button class="btn gh" onclick="history.replaceState(null,\'\',location.pathname);home()">➕ اعمل اختبار جديد</button>' + footer());
   if(fresh) confetti();
   board(id, null);
+  bell(id);
 }
 function copyLink(id){
   const u = linkOf(id);
@@ -321,7 +345,8 @@ function result(id, data, score, pid, fresh){
     '<div class="card center" style="margin-top:10px"><div style="font-size:54px">' + t[0] + '</div>' +
     '<div class="big">' + score + '<small>/' + N + '</small></div><div class="msg">' + esc(t[1]) + '</div>' +
     '<p class="msg2">باختبار ' + esc(data.name) + '</p>' +
-    '<a class="btn wa" href="https://wa.me/?text=' + encodeURIComponent(brag) + '" target="_blank">تحدّى صحابك 💬</a></div>' +
+    (data.ph ? '<a class="btn wa" href="https://wa.me/' + encodeURIComponent(data.ph) + '?text=' + encodeURIComponent('خلّصت اختبارك "مين بيعرفني أكثر؟" 😏\nجبت ' + score + '/' + N + ' ' + t[0] + '\n' + url) + '" target="_blank">📩 ابعت نتيجتك لـ ' + esc(data.name) + '</a><div class="gap"></div>' : '') +
+    '<a class="btn ' + (data.ph ? 'lt' : 'wa') + '" href="https://wa.me/?text=' + encodeURIComponent(brag) + '" target="_blank">تحدّى صحابك 💬</a></div>' +
     '<h2>🏆 مين بيعرف ' + esc(data.name) + ' أكثر؟</h2><div class="lb" id="lb"><div class="empty">…</div></div>' +
     '<div class="card center" style="margin-top:22px;background:linear-gradient(135deg,#ffd23f,#ff9f1c)">' +
     '<div style="font-size:40px">😏</div><div style="font-size:22px;font-weight:900;margin:4px 0">هلّق دورك!</div>' +
@@ -329,6 +354,63 @@ function result(id, data, score, pid, fresh){
     '<button class="btn pk" onclick="history.replaceState(null,\'\',location.pathname);home()">اعمل اختبارك إنت 🔥</button></div>' + footer());
   if(fresh && score >= 8) confetti();
   board(id, pid);
+}
+
+
+/* ======================= 🔔 إشعار لصاحب الاختبار لما حدا يجاوب ======================= */
+const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushOk = () => 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window && firebase.messaging && (!firebase.messaging.isSupported || firebase.messaging.isSupported());
+function bell(id){
+  const el = $('bell'); if(!el) return;
+  const key = LS.get('key_' + id);
+  if(!key){ el.innerHTML = ''; return; }
+  if(LS.get('push_' + id) && window.Notification && Notification.permission === 'granted'){
+    el.innerHTML = '<div class="bell on"><div class="h"><span>🔔</span>الإشعارات شغّالة</div><p style="margin:0">كل ما حدا يجاوب على اختبارك بيوصلك إشعار على التلفون (خلال كم دقيقة).</p></div>';
+    return;
+  }
+  if(isIOS() && !standalone()){
+    // على الآيفون الإشعارات بتشتغل بس لما اللعبة تكون على شاشة التلفون
+    el.innerHTML = '<div class="bell"><div class="h"><span>🔔</span>بدك يوصلك إشعار لما حدا يجاوب؟</div>' +
+      '<p>على الآيفون لازم تحط اللعبة على شاشة التلفون أول (مرة وحدة بس):</p>' +
+      '<div class="ios"><div><i>1</i>اكبس زر المشاركة ⬆️ (أو ⋯ ثم مشاركة) بسفاري</div>' +
+      '<div><i>2</i>اختار «إضافة إلى الشاشة الرئيسية» ➕</div>' +
+      '<div><i>3</i>افتح اللعبة من الأيقونة 😏 واكبس «شغّل الإشعارات»</div></div></div>';
+    // بنحط مفتاح الملكية بالرابط عشان الأيقونة تفتح على اختبارك إنت
+    history.replaceState(null, '', '?q=' + id + '&k=' + encodeURIComponent(key));
+    return;
+  }
+  if(!pushOk() || (window.Notification && Notification.permission === 'denied')){
+    el.innerHTML = Notification && Notification.permission === 'denied'
+      ? '<div class="bell"><div class="h"><span>🔕</span>الإشعارات مسكّرة</div><p style="margin:0">سكّرتها قبل هيك. افتحها من إعدادات المتصفح لهاد الموقع.</p></div>' : '';
+    return;
+  }
+  el.innerHTML = '<div class="bell"><div class="h"><span>🔔</span>بدك يوصلك إشعار لما حدا يجاوب؟</div>' +
+    '<p>كل ما حدا من صحابك يخلّص الاختبار، بيوصلك إشعار على التلفون مع علامته.</p>' +
+    '<button class="btn pk" id="bellBtn" onclick="enablePush(\'' + id + '\')">🔔 شغّل الإشعارات</button></div>';
+}
+let VAPID = null;
+async function enablePush(id){
+  const b = $('bellBtn'); if(b){ b.disabled = true; b.textContent = 'لحظة…'; }
+  try{
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted'){ toast('ما وافقت على الإشعارات'); return bell(id); }
+    if(!VAPID){ const s = await withTimeout(db.collection('settings').doc('main').get()); VAPID = s.exists && s.data().vapid; }
+    if(!VAPID) throw new Error('no vapid');
+    const reg = await navigator.serviceWorker.register('sw.js', {scope: './'});
+    await navigator.serviceWorker.ready;
+    const tok = await firebase.messaging().getToken({vapidKey: VAPID, serviceWorkerRegistration: reg});
+    if(!tok) throw new Error('no token');
+    const k = LS.get('key_' + id), ref = db.collection('quizPush').doc(id);
+    const toks = Array.from(new Set([tok].concat(LS.get('toks_' + id) || []))).slice(0, 5);
+    await withTimeout(ref.set({k, tokens: toks, at: new Date().toISOString()}, {merge: true}));
+    LS.set('toks_' + id, toks); LS.set('push_' + id, 1);
+    toast('✓ الإشعارات شغّالة 🔔');
+    bell(id);
+  }catch(e){
+    console.error(e); toast('ما زبطت الإشعارات — جرّب كمان مرة');
+    if(b){ b.disabled = false; b.textContent = '🔔 شغّل الإشعارات'; }
+  }
 }
 
 /* ---------- قصاقيص ---------- */
@@ -357,6 +439,8 @@ async function boot(){
     app('<div class="center" style="margin-top:80px"><div style="font-size:60px">🤷</div><h1 style="font-size:24px">ما لقينا هاد الاختبار</h1><p class="sub">ممكن الرابط ناقص. بس فيك تعمل اختبارك إنت!</p><button class="btn pk" onclick="history.replaceState(null,\'\',location.pathname);home()">اعمل اختبارك 🔥</button></div>');
     return;
   }
+  const sp = new URLSearchParams(location.search);
+  if(sp.get('k')){ LS.set('own_' + id, 1); LS.set('key_' + id, sp.get('k')); }
   if(LS.get('own_' + id)) owner(id, data, false); else intro(id, data);
 }
 boot();
