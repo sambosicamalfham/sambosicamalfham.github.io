@@ -174,6 +174,15 @@ service cloud.firestore {
                     && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
                     && request.resource.data.qs is list && request.resource.data.qs.size() == 10
                     && request.resource.data.at is string && request.resource.data.at.size() <= 30;
+      // 🕵️ أجوبة كل صاحب — بتنفتح بس بعد ما صاحب الاختبار يدفع
+      match /ans/{pid} {
+        allow get, list: if exists(/databases/$(database)/documents/quizPaid/$(id));
+        allow update, delete: if false;
+        allow create: if request.resource.data.keys().hasOnly(['name','g','at'])
+                      && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+                      && request.resource.data.g is list && request.resource.data.g.size() == 10
+                      && request.resource.data.at is string && request.resource.data.at.size() <= 30;
+      }
       match /plays/{pid} {
         allow read: if true;
         allow update, delete: if false;
@@ -184,6 +193,16 @@ service cloud.firestore {
                       && request.resource.data.score >= 0 && request.resource.data.score <= 10
                       && request.resource.data.at is string && request.resource.data.at.size() <= 30;
       }
+    }
+
+    // 💳 اختبارات مدفوعة (فحص الدفع عند PayPal بيصير بالخلفية من GitHub)
+    match /quizPaid/{id} {
+      allow get: if true;
+      allow list, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['order','at'])
+                    && request.resource.data.order is string && request.resource.data.order.size() >= 5 && request.resource.data.order.size() <= 40
+                    && request.resource.data.at is string && request.resource.data.at.size() <= 30
+                    && exists(/databases/$(database)/documents/quizzes/$(id));
     }
 
     // 📱 أرقام اللي عملوا اختبار — بس صاحب المطعم بيشوفها

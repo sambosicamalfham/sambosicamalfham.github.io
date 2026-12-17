@@ -107,6 +107,21 @@ h2{font-size:20px;font-weight:900;margin:24px 0 10px;display:flex;align-items:ce
 .ios{display:grid;gap:8px;margin:6px 0 10px}
 .ios div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:12px;padding:9px 11px;font-size:14.5px;font-weight:700}
 .ios i{font-style:normal;width:26px;height:26px;flex:none;border-radius:50%;background:var(--yel);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:13px}
+.spy{background:linear-gradient(135deg,#2b1f6e,#4b1d5c);border:2px solid rgba(255,210,63,.55);border-radius:22px;padding:16px;margin-top:18px;position:relative;overflow:hidden}
+.spy .h{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}
+.spy .h span{font-size:30px}
+.spy p{margin:8px 0 12px;font-size:14.5px;opacity:.9;line-height:1.7}
+.spy .blur{filter:blur(5px);pointer-events:none;user-select:none;margin-bottom:12px}
+.spy .price{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:4px 0 12px}
+.spy .price b{font-size:34px;color:var(--yel);direction:ltr}
+.spy .price s{opacity:.55;direction:ltr}
+.sq{background:#fff;color:var(--ink);border-radius:16px;padding:12px;margin-top:10px}
+.sq .t{font-weight:900;font-size:15.5px;margin-bottom:6px}
+.sq .c{font-size:13.5px;color:var(--grn);font-weight:800;margin-bottom:6px}
+.sq .ps{display:flex;flex-wrap:wrap;gap:6px}
+.sq .ps span{font-size:13px;font-weight:800;border-radius:99px;padding:3px 10px;background:#e9f9ef;color:#13703a}
+.sq .ps span.x{background:#fdecec;color:#b42318}
+#ppBox{min-height:48px}
 .ad{display:none} /* مكان إعلان غوغل — بنفعّله لما توافق AdSense */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;z-index:9}
 .toast.on{transform:translateX(-50%) translateY(0)}
@@ -123,6 +138,7 @@ h2{font-size:20px;font-weight:900;margin:24px 0 10px;display:flex;align-items:ce
 <div class="toast" id="toast"></div>
 
 <script src="../firebase-config.js"></script>
+<script src="pay-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
@@ -263,12 +279,13 @@ function owner(id, data, fresh){
     '<h1 style="font-size:28px"><span class="em">' + (fresh ? '🎉' : '👑') + '</span>' + (fresh ? 'اختبارك جاهز يا ' + esc(data.name) + '!' : 'اختبارك يا ' + esc(data.name)) + '</h1>' +
     '<p class="sub">ابعت الرابط لصحابك وخليهم يحزروا أجوبتك.<br>كل ما حدا يجاوب بيطلع هون 👇</p>' +
     '<div class="card">' + shareBox(id, data.name) + '</div>' +
-    '<div id="bell"></div>' +
+    '<div id="bell"></div><div id="spy"></div>' +
     '<h2>🏆 مين بيعرفك أكثر؟</h2><div class="lb" id="lb"><div class="empty">لسا ما حدا جاوب…<br>ابعت الرابط وارجع شوف 😉</div></div>' +
     '<div class="gap"></div><button class="btn gh" onclick="history.replaceState(null,\'\',location.pathname);home()">➕ اعمل اختبار جديد</button>' + footer());
   if(fresh) confetti();
   board(id, null);
   bell(id);
+  spy(id, data);
 }
 function copyLink(id){
   const u = linkOf(id);
@@ -311,7 +328,7 @@ function startPlay(id){
   const name = ($('pn').value || '').trim().slice(0, 20);
   if(!name){ $('pn').focus(); toast('اكتب اسمك أول ✍️'); return; }
   LS.set('name', name);
-  P = {id, data: P.data, name, i: 0, score: 0, lock: false};
+  P = {id, data: P.data, name, i: 0, score: 0, lock: false, g: []};
   drawPlay();
 }
 function drawPlay(){
@@ -325,7 +342,7 @@ function drawPlay(){
 }
 function guess(j){
   if(P.lock) return; P.lock = true;
-  const a = P.data.qs[P.i].a, bs = document.querySelectorAll('.opt');
+  const a = P.data.qs[P.i].a, bs = document.querySelectorAll('.opt'); P.g[P.i] = j;
   bs.forEach((b, k) => { if(k === a) b.classList.add('ok'); else if(k === j) b.classList.add('no'); else b.classList.add('dim'); });
   if(j === a){ P.score++; if(navigator.vibrate) navigator.vibrate(30); } else if(navigator.vibrate) navigator.vibrate([40, 60, 40]);
   setTimeout(() => { P.i++; if(P.i < P.data.qs.length) drawPlay(); else finishPlay(); }, 950);
@@ -334,7 +351,11 @@ async function finishPlay(){
   app('<div class="spin"></div><p class="sub">عم نحسب علامتك… 🧮</p>');
   const rec = {name: P.name, score: P.score, at: new Date().toISOString()};
   let pid = null;
-  try{ const r = await withTimeout(db.collection('quizzes').doc(P.id).collection('plays').add(rec)); pid = r.id; }catch(e){ console.error(e); }
+  try{
+    const r = await withTimeout(db.collection('quizzes').doc(P.id).collection('plays').add(rec)); pid = r.id;
+    const g = P.data.qs.map((_, i) => Number.isInteger(P.g[i]) ? P.g[i] : -1);
+    db.collection('quizzes').doc(P.id).collection('ans').doc(pid).set({name: P.name, g, at: rec.at}).catch(e => console.warn(e));
+  }catch(e){ console.error(e); }
   LS.set('play_' + P.id, {score: P.score, pid});
   result(P.id, P.data, P.score, pid, true);
 }
@@ -363,6 +384,74 @@ function result(id, data, score, pid, fresh){
   board(id, pid);
 }
 
+
+
+/* ======================= 🕵️ مين غلط بشو؟ (بينشرى) ======================= */
+const PAY = window.QUIZ_PAY || {};
+async function spy(id, data){
+  P_DATA = data; const el = $('spy'); if(!el || !db) return;
+  let paid = false;
+  try{ const s = await withTimeout(db.collection('quizPaid').doc(id).get()); paid = s.exists; }catch(e){}
+  if(paid || LS.get('paid_' + id)) return spyOpen(id, data);
+  const fake = '<div class="sq"><div class="t">شو الأكلة المفضلة عند ' + esc(data.name) + '؟</div><div class="c">✅ بيتزا</div><div class="ps"><span>أحمد</span><span class="x">سامي: مكسيكاني</span><span>رامي</span></div></div>';
+  el.innerHTML = '<div class="spy"><div class="h"><span>🕵️</span>مين غلط بشو؟</div>' +
+    '<p>شوف <b>كل واحد</b> من صحابك شو جاوب بكل سؤال… مين قال إنك بتحب الملوخية؟ 😂</p>' +
+    '<div class="blur">' + fake + fake + '</div>' +
+    '<div class="price"><b>₪' + Number(PAY.price || 9.9).toFixed(2) + '</b></div>' +
+    '<div id="ppBox"></div>' +
+    '<p class="hint" style="color:rgba(255,255,255,.65);margin:8px 0 0">💳 دفع آمن بالبطاقة · بينفتح على طول · لكل اختبارك</p></div>';
+  payButtons(id, data);
+}
+function loadJs(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function payButtons(id, data){
+  const box = $('ppBox'); if(!box) return;
+  if(!PAY.clientId){
+    box.innerHTML = '<button class="btn pk" onclick="toast(\'الدفع بينفتح قريبًا 🔜\')">🔓 افتح الأجوبة</button>';
+    return;
+  }
+  box.innerHTML = '<div class="spin" style="margin:10px auto;width:30px;height:30px;border-width:4px"></div>';
+  try{
+    if(!window.paypal) await loadJs('https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(PAY.clientId) + '&currency=' + (PAY.currency || 'ILS') + '&intent=capture&locale=he_IL&enable-funding=card');
+    box.innerHTML = '';
+    paypal.Buttons({
+      style: {layout: 'vertical', shape: 'pill', height: 48, label: 'pay'},
+      createOrder: (d, actions) => actions.order.create({purchase_units: [{
+        description: 'مين غلط بشو؟ — ' + data.name, custom_id: 'spy:' + id,
+        amount: {currency_code: PAY.currency || 'ILS', value: Number(PAY.price || 9.9).toFixed(2)}}],
+        application_context: {shipping_preference: 'NO_SHIPPING', brand_name: 'מי מכיר אותי'}}),
+      onApprove: async (d, actions) => {
+        const r = await actions.order.capture();
+        const ok = r && r.status === 'COMPLETED';
+        if(!ok){ toast('الدفع ما كمل — جرّب كمان مرة'); return; }
+        // بنفتح على طول — وفحص الدفع عند PayPal بيصير بالخلفية
+        try{ await db.collection('quizPaid').doc(id).set({order: String(r.id).slice(0, 40), at: new Date().toISOString()}); }catch(e){ console.warn(e); }
+        LS.set('paid_' + id, 1); confetti(); toast('✓ تم الدفع — انفتحت الأجوبة 🎉');
+        spyOpen(id, data);
+      },
+      onError: e => { console.error(e); toast('صار خطأ بالدفع — جرّب كمان مرة'); }
+    }).render('#ppBox');
+  }catch(e){ console.error(e); box.innerHTML = '<button class="btn pk" onclick="spy(\'' + id + '\', P_DATA)">جرّب كمان مرة</button>'; }
+}
+let spyUnsub = null, P_DATA = null;
+function spyOpen(id, data){
+  P_DATA = data;
+  const el = $('spy'); if(!el) return;
+  el.innerHTML = '<div class="spy"><div class="h"><span>🕵️</span>مين غلط بشو؟</div><div id="spyList"><div class="spin" style="margin:16px auto;width:30px;height:30px;border-width:4px"></div></div></div>';
+  if(spyUnsub) spyUnsub();
+  spyUnsub = db.collection('quizzes').doc(id).collection('ans').limit(100).onSnapshot(s => {
+    const A = s.docs.map(d => d.data()), L = $('spyList'); if(!L) return;
+    if(!A.length){ L.innerHTML = '<p style="margin:8px 0 0">لسا ما حدا جاوب… أول ما حدا يجاوب بتشوف شو اختار بكل سؤال 👀</p>'; return; }
+    L.innerHTML = data.qs.map((st, i) => {
+      const q = Q[st.k]; if(!q) return '';
+      const right = q.o[st.a] || ['', ''];
+      return '<div class="sq"><div class="t">' + (i + 1) + '. ' + fr(st.k, data.name).replace(/<span class="who">|<\/span>/g, '') + '</div>' +
+        '<div class="c">✅ ' + right[0] + ' ' + esc(right[1]) + '</div><div class="ps">' +
+        A.map(a => { const g = (a.g || [])[i]; const ok = g === st.a, o = q.o[g];
+          return '<span class="' + (ok ? '' : 'x') + '">' + (ok ? '✓ ' : '✗ ') + esc(a.name) + (ok || !o ? '' : ': ' + o[0] + ' ' + esc(o[1])) + '</span>'; }).join('') +
+        '</div></div>';
+    }).join('');
+  }, e => { console.warn(e); const L = $('spyList'); if(L) L.innerHTML = '<p>ما قدرنا نجيب الأجوبة — جرّب كمان مرة</p>'; });
+}
 
 /* ======================= 🔔 إشعار لصاحب الاختبار لما حدا يجاوب ======================= */
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
