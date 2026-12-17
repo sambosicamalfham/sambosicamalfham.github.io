@@ -178,7 +178,7 @@ const base = location.origin + location.pathname.replace(/index\.html$/, '');
 const linkOf = id => base + '?q=' + id;
 const fr = (k, name) => esc(Q[k].fr).replace('{n}', '<span class="who">' + esc(name) + '</span>');
 const app = h => { $('app').innerHTML = h; window.scrollTo(0, 0); };
-const footer = () => '<div class="ad" id="ad"></div><div class="sp"><a class="spons" href="../" target="_blank">🍕 برعاية <b>مكسيكاني وبيتسا أم الفحم</b> — اطلب أونلاين</a></div>';
+const footer = () => '<div class="ad" id="ad"></div><div class="sp"><span class="spons">😏 <b>مين بيعرفني أكثر؟</b> — العب وتحدّى صحابك</span></div>';
 
 /* ---------- Firebase ---------- */
 let db = null;
@@ -194,7 +194,7 @@ function home(){
     '<div class="card"><input class="inp" id="nm" maxlength="20" placeholder="شو اسمك؟" value="' + esc(LS.get('name') || '') + '" autocomplete="given-name">' +
     '<div class="gap"></div><input class="inp ph" id="ph" type="tel" inputmode="tel" maxlength="15" placeholder="رقم تلفونك 📱" value="' + esc(LS.get('phone') || '') + '">' +
     '<label class="chk"><input type="checkbox" id="waOk" ' + (LS.get('waOk') === false ? '' : 'checked') + '><span>📩 خلّي صحابي يبعتولي نتيجتهم بالواتساب (رقمي بيظهر بس كزر واتساب لمين معه الرابط)</span></label>' +
-    '<label class="chk"><input type="checkbox" id="mkt" ' + (LS.get('mkt') ? 'checked' : '') + '><span>🍕 بدي يوصلني عروض وخصومات من مكسيكاني وبيتسا أم الفحم</span></label>' +
+    '<label class="chk"><input type="checkbox" id="mkt" ' + (LS.get('mkt') ? 'checked' : '') + '><span>🎁 بدي يوصلني جوايز وأسئلة جديدة من اللعبة</span></label>' +
     '<div class="gap"></div><button class="btn pk" onclick="startCreate()">يلا نبلّش 🔥</button></div>' +
     '<p class="hint" style="color:rgba(255,255,255,.6);margin-top:10px">🔒 رقمك بيتحفظ عند صاحب الموقع بس — وما بيظهر لصحابك إلا إذا اخترت زر الواتساب' + '</p>' +
     '<div class="steps"><div class="step"><i>1</i>جاوب عن حالك (دقيقة وحدة)</div>' +

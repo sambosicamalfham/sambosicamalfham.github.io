@@ -2762,17 +2762,17 @@ function quizLeadsHtml(){
   const ok = uniq.filter(x => x.mkt).length;
   return `<h2 class="sec">😏 أرقام من اللعبة <span class="muted">(${uniq.length})</span></h2>
     <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <span>📱 <b>${uniq.length}</b> رقم · 🍕 <b>${ok}</b> موافقين على عروض</span>
+      <span>📱 <b>${uniq.length}</b> رقم · 🎁 <b>${ok}</b> موافقين على رسائل</span>
       <a class="btn sm gh" href="quiz/" target="_blank">فتح اللعبة</a>
       <button class="btn sm red" onclick="quizXlsx()" ${uniq.length ? '' : 'disabled'}>⬇️ Excel</button></div>
-      ${uniq.slice(0, 8).map(x => `<div class="muted" style="margin-top:6px">${esc(x.name)} · <span dir="ltr">${esc(x.phone)}</span>${x.mkt ? ' · 🍕' : ''}</div>`).join('')}
-      <div class="muted" style="font-size:12px;margin-top:8px">⚠️ ابعت عروض بس للي عليهم 🍕 (وافقوا) — هيك القانون.</div></div>`;
+      ${uniq.slice(0, 8).map(x => `<div class="muted" style="margin-top:6px">${esc(x.name)} · <span dir="ltr">${esc(x.phone)}</span>${x.mkt ? ' · 🎁' : ''}</div>`).join('')}
+      <div class="muted" style="font-size:12px;margin-top:8px">⚠️ ابعت رسائل بس للي عليهم 🎁 (وافقوا) — هيك القانون.</div></div>`;
 }
 async function quizXlsx(){
   try{
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     const X = window.XLSX, uniq = Array.from(new Map((QLEADS || []).map(x => [phKey(x.phone), x])).values());
-    const rows = [['الاسم', 'رقم التلفون', 'واتساب', 'موافق على عروض', 'التاريخ']].concat(uniq.map(x =>
+    const rows = [['الاسم', 'رقم التلفون', 'واتساب', 'موافق على رسائل', 'التاريخ']].concat(uniq.map(x =>
       [x.name, x.phone, 'https://wa.me/' + String(x.phone).replace(/\D/g, ''), x.mkt ? '✓' : '', x.at ? new Date(x.at).toLocaleDateString('he-IL') : '']));
     const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch: 18}, {wch: 16}, {wch: 28}, {wch: 14}, {wch: 12}]; ws['!views'] = [{RTL: true}];
     const wb = X.utils.book_new(); wb.Workbook = {Views: [{RTL: true}]}; X.utils.book_append_sheet(wb, ws, 'اللعبة');
