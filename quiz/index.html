@@ -96,6 +96,8 @@ h2{font-size:20px;font-weight:900;margin:24px 0 10px;display:flex;align-items:ce
 .spons{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:99px;padding:8px 14px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:700}
 .spons b{color:var(--yel)}
 .ph{direction:ltr;font-size:18px}
+.chk{display:flex;align-items:flex-start;gap:9px;margin:10px 2px 0;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.55;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--pink)}
 .hint{font-size:12.5px;color:var(--mut);text-align:center;margin:6px 2px 0;line-height:1.6}
 .bell{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;margin-top:18px}
 .bell .h{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;margin-bottom:10px}
@@ -190,9 +192,11 @@ function home(){
     '<h1><span class="em">🤔</span>مين بيعرفني أكثر؟</h1>' +
     '<p class="sub">جاوب على 10 أسئلة عن حالك، ابعت الرابط لصحابك،<br>وشوف مين فيهم <b>بيعرفك بجد</b> 👀</p>' +
     '<div class="card"><input class="inp" id="nm" maxlength="20" placeholder="شو اسمك؟" value="' + esc(LS.get('name') || '') + '" autocomplete="given-name">' +
-    '<div class="gap"></div><input class="inp ph" id="ph" type="tel" inputmode="tel" maxlength="15" placeholder="رقم تلفونك (اختياري)" value="' + esc(LS.get('phone') || '') + '">' +
-    '<p class="hint">📩 إذا حطيت رقمك، صحابك بيقدروا يبعتولك نتيجتهم بالواتساب بكبسة</p>' +
+    '<div class="gap"></div><input class="inp ph" id="ph" type="tel" inputmode="tel" maxlength="15" placeholder="رقم تلفونك 📱" value="' + esc(LS.get('phone') || '') + '">' +
+    '<label class="chk"><input type="checkbox" id="waOk" ' + (LS.get('waOk') === false ? '' : 'checked') + '><span>📩 خلّي صحابي يبعتولي نتيجتهم بالواتساب (رقمي بيظهر بس كزر واتساب لمين معه الرابط)</span></label>' +
+    '<label class="chk"><input type="checkbox" id="mkt" ' + (LS.get('mkt') ? 'checked' : '') + '><span>🍕 بدي يوصلني عروض وخصومات من مكسيكاني وبيتسا أم الفحم</span></label>' +
     '<div class="gap"></div><button class="btn pk" onclick="startCreate()">يلا نبلّش 🔥</button></div>' +
+    '<p class="hint" style="color:rgba(255,255,255,.6);margin-top:10px">🔒 رقمك بيتحفظ عند صاحب الموقع بس — وما بيظهر لصحابك إلا إذا اخترت زر الواتساب' + '</p>' +
     '<div class="steps"><div class="step"><i>1</i>جاوب عن حالك (دقيقة وحدة)</div>' +
     '<div class="step"><i>2</i>ابعت الرابط بالواتساب أو الستوري</div>' +
     '<div class="step"><i>3</i>شوف مين من صحابك جاب أعلى علامة 🏆</div></div>' + footer());
@@ -207,10 +211,11 @@ function startCreate(){
   LS.set('name', name);
   let ph = (($('ph') && $('ph').value) || '').replace(/[^\d]/g, '');
   if(ph.startsWith('0')) ph = '972' + ph.slice(1);
-  if(ph && (ph.length < 9 || ph.length > 15)){ $('ph').focus(); toast('الرقم مش مزبوط — أو خليه فاضي'); return; }
-  LS.set('phone', ($('ph') && $('ph').value || '').trim());
+  if(ph.length < 11 || ph.length > 15){ $('ph').focus(); toast('اكتب رقم تلفونك 📱'); return; }
+  const waOk = $('waOk').checked, mkt = $('mkt').checked;
+  LS.set('phone', ($('ph') && $('ph').value || '').trim()); LS.set('waOk', waOk); LS.set('mkt', mkt);
   const ks = shuffle(Q.map((_, i) => i));
-  C = {name, ph, pool: ks.slice(N), qs: ks.slice(0, N).map(k => ({k, a: null})), i: 0};
+  C = {name, ph, waOk, mkt, pool: ks.slice(N), qs: ks.slice(0, N).map(k => ({k, a: null})), i: 0};
   drawCreate();
 }
 function drawCreate(){
@@ -233,9 +238,11 @@ function swapQ(){
 }
 async function saveQuiz(){
   app('<div class="spin"></div><p class="sub">عم نجهّز اختبارك… ✨</p>');
-  const id = newId(), data = Object.assign({name: C.name, qs: C.qs.map(x => ({k: x.k, a: x.a})), at: new Date().toISOString()}, C.ph ? {ph: C.ph} : {});
+  const id = newId(), data = Object.assign({name: C.name, qs: C.qs.map(x => ({k: x.k, a: x.a})), at: new Date().toISOString()}, C.ph && C.waOk ? {ph: C.ph} : {});
   try{
     await withTimeout(db.collection('quizzes').doc(id).set(data));
+    // الرقم بينحفظ بمكان خاص — بس صاحب المطعم بيشوفه (لوحة التحكم)
+    db.collection('quizLeads').doc(id).set({name: C.name, phone: C.ph, mkt: !!C.mkt, at: data.at}).catch(e => console.warn(e));
     const mine = LS.get('mine') || []; mine.unshift(id); LS.set('mine', mine.slice(0, 20));
     LS.set('own_' + id, 1); LS.set('quiz_' + id, data); LS.set('key_' + id, newId() + newId() + newId());
     history.replaceState(null, '', '?q=' + id);

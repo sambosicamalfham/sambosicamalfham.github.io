@@ -2689,7 +2689,7 @@ async function renderCust(){
   const list = q ? all.filter(x => (x.name + ' ' + x.phone + ' ' + x.addr).toLowerCase().includes(q)) : all;
   const d = s => s ? new Date(s).toLocaleDateString(LANG === 'he' ? 'he-IL' : 'ar-EG') : '';
   const mktN = all.filter(mktOk).length;
-  $('vCust').innerHTML = eventsHtml() + giftsHtml() + habitHtml(all) + bdayListHtml(all) + reviewsHtml() + `<h2 class="sec">👥 الزبائن <span class="muted">(${all.length})</span></h2>
+  $('vCust').innerHTML = eventsHtml() + giftsHtml() + quizLeadsHtml() + habitHtml(all) + bdayListHtml(all) + reviewsHtml() + `<h2 class="sec">👥 الزبائن <span class="muted">(${all.length})</span></h2>
     <div class="bar"><input type="search" placeholder="ابحث بالاسم أو الرقم أو العنوان" value="${esc(custQ)}" oninput="custQ=this.value;renderCust()">
       <button class="btn sm gh" onclick="loadCustOrders(true).then(renderCust)">🔄 تحديث</button>
       <button class="btn sm red" onclick="custXlsx()">📥 نزّل الزبائن (Excel)</button></div>
@@ -2747,6 +2747,39 @@ async function mktStop(ph){
 }
 
 /* ========= 📥 تصدير الزبائن ========= */
+
+/* ============ 😏 أرقام من لعبة "مين بيعرفني أكثر؟" ============ */
+let QLEADS = null;
+function quizLeadsHtml(){
+  if(QLEADS === null){
+    QLEADS = [];
+    db.collection('quizLeads').orderBy('at', 'desc').limit(1000).get()
+      .then(s => { QLEADS = s.docs.map(d => ({id: d.id, ...d.data()})); if(view === 'cust') render(); })
+      .catch(e => console.warn('quizLeads', e.message));
+  }
+  const L = QLEADS || [];
+  const uniq = Array.from(new Map(L.map(x => [phKey(x.phone), x])).values());
+  const ok = uniq.filter(x => x.mkt).length;
+  return `<h2 class="sec">😏 أرقام من اللعبة <span class="muted">(${uniq.length})</span></h2>
+    <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span>📱 <b>${uniq.length}</b> رقم · 🍕 <b>${ok}</b> موافقين على عروض</span>
+      <a class="btn sm gh" href="quiz/" target="_blank">فتح اللعبة</a>
+      <button class="btn sm red" onclick="quizXlsx()" ${uniq.length ? '' : 'disabled'}>⬇️ Excel</button></div>
+      ${uniq.slice(0, 8).map(x => `<div class="muted" style="margin-top:6px">${esc(x.name)} · <span dir="ltr">${esc(x.phone)}</span>${x.mkt ? ' · 🍕' : ''}</div>`).join('')}
+      <div class="muted" style="font-size:12px;margin-top:8px">⚠️ ابعت عروض بس للي عليهم 🍕 (وافقوا) — هيك القانون.</div></div>`;
+}
+async function quizXlsx(){
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const X = window.XLSX, uniq = Array.from(new Map((QLEADS || []).map(x => [phKey(x.phone), x])).values());
+    const rows = [['الاسم', 'رقم التلفون', 'واتساب', 'موافق على عروض', 'التاريخ']].concat(uniq.map(x =>
+      [x.name, x.phone, 'https://wa.me/' + String(x.phone).replace(/\D/g, ''), x.mkt ? '✓' : '', x.at ? new Date(x.at).toLocaleDateString('he-IL') : '']));
+    const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch: 18}, {wch: 16}, {wch: 28}, {wch: 14}, {wch: 12}]; ws['!views'] = [{RTL: true}];
+    const wb = X.utils.book_new(); wb.Workbook = {Views: [{RTL: true}]}; X.utils.book_append_sheet(wb, ws, 'اللعبة');
+    X.writeFile(wb, 'ارقام-اللعبة-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  }catch(e){ alert(e.message); }
+}
+
 async function custXlsx(){
   try{
     toast('⏳ ' + trText('جاري التجهيز...'));
